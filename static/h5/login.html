@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>京东登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo img {
+            width: 80px;
+            height: 80px;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 30px;
+        }
+
+        .form-item {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            border-color: #0052D9;
+        }
+
+        .verify-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .verify-input {
+            flex: 1;
+        }
+
+        .verify-btn {
+            width: 120px;
+            height: 44px;
+            background-color: #0052D9;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .verify-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .verify-btn:active {
+            opacity: 0.8;
+        }
+
+        .submit-btn {
+            width: 100%;
+            height: 44px;
+            background: linear-gradient(135deg, #0052D9 0%, #0066FF 100%);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .submit-btn:active {
+            opacity: 0.8;
+        }
+
+        .tip {
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            margin-top: 20px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0052D9;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .success.show {
+            display: block;
+        }
+
+        .success-icon {
+            font-size: 60px;
+            color: #52c41a;
+            margin-bottom: 20px;
+        }
+
+        .success-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="40" cy="40" r="38" fill="#e4393c"/>
+                <text x="40" y="50" text-anchor="middle" fill="white" font-size="24" font-weight="bold">JD</text>
+            </svg>
+        </div>
+        <h1 class="title">京东登录</h1>
+        <p class="subtitle">获取Cookie并推送到青龙面板</p>
+
+        <div id="loginForm">
+            <div class="form-item">
+                <label class="form-label">手机号</label>
+                <input 
+                    type="tel" 
+                    class="form-input" 
+                    id="phone" 
+                    placeholder="请输入京东绑定手机号"
+                    maxlength="11"
+                >
+            </div>
+
+            <div class="form-item">
+                <label class="form-label">验证码</label>
+                <div class="verify-group">
+                    <input 
+                        type="tel" 
+                        class="form-input verify-input" 
+                        id="code" 
+                        placeholder="请输入验证码"
+                        maxlength="6"
+                    >
+                    <button class="verify-btn" id="sendCodeBtn" onclick="sendVerifyCode()">获取验证码</button>
+                </div>
+            </div>
+
+            <div class="form-item">
+                <label class="form-label">备注（可选）</label>
+                <input 
+                    type="text" 
+                    class="form-input" 
+                    id="remarks" 
+                    placeholder="请输入备注，如：主账号"
+                >
+            </div>
+
+            <button class="submit-btn" id="submitBtn" onclick="handleLogin()">登录并获取Cookie</button>
+            
+            <p class="tip">登录成功后将自动获取Cookie并推送到青龙面板</p>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p id="loadingText">登录中...</p>
+        </div>
+
+        <div class="success" id="success">
+            <div class="success-icon">✓</div>
+            <p class="success-text">登录成功！</p>
+            <p class="tip">Cookie已推送到青龙面板</p>
+            <button class="submit-btn" style="margin-top: 20px;" onclick="closePage()">关闭页面</button>
+        </div>
+    </div>
+
+    <script>
+        let countdown = 0;
+        let timer = null;
+        const backendUrl = 'http://localhost:3000/api'; // 替换为实际的后端API地址
+
+        // 发送验证码
+        async function sendVerifyCode() {
+            const phone = document.getElementById('phone').value.trim();
+            
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                alert('请输入正确的手机号');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${backendUrl}/jd/send-verify-code`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ phone })
+                });
+
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    alert('验证码已发送');
+                    startCountdown();
+                } else {
+                    alert(result.message || '发送失败');
+                }
+            } catch (error) {
+                console.error('Send code error:', error);
+                alert('发送失败，请检查网络连接');
+            }
+        }
+
+        // 开始倒计时
+        function startCountdown() {
+            countdown = 60;
+            const btn = document.getElementById('sendCodeBtn');
+            btn.disabled = true;
+            
+            timer = setInterval(() => {
+                countdown--;
+                btn.textContent = `${countdown}s后重试`;
+                
+                if (countdown <= 0) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    btn.textContent = '获取验证码';
+                }
+            }, 1000);
+        }
+
+        // 登录处理
+        async function handleLogin() {
+            const phone = document.getElementById('phone').value.trim();
+            const code = document.getElementById('code').value.trim();
+            const remarks = document.getElementById('remarks').value.trim();
+
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                alert('请输入正确的手机号');
+                return;
+            }
+
+            if (!/^\d{6}$/.test(code)) {
+                alert('请输入6位验证码');
+                return;
+            }
+
+            try {
+                showLoading('登录中...');
+
+                const response = await fetch(`${backendUrl}/jd/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ phone, code, remarks })
+                });
+
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    showLoading('推送到青龙面板...');
+                    
+                    // 模拟推送延迟
+                    setTimeout(() => {
+                        showSuccess();
+                    }, 1500);
+                } else {
+                    alert(result.message || '登录失败');
+                    hideLoading();
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('登录失败，请检查网络连接');
+                hideLoading();
+            }
+        }
+
+        // 显示加载状态
+        function showLoading(text) {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('loginForm').style.display = 'none';
+        }
+
+        // 隐藏加载状态
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('show');
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        // 显示成功状态
+        function showSuccess() {
+            document.getElementById('loading').classList.remove('show');
+            document.getElementById('success').classList.add('show');
+        }
+
+        // 关闭页面
+        function closePage() {
+            // 尝试关闭窗口（在某些环境中可能无效）
+            window.close();
+            // 或者返回上一页
+            if (window.history.length > 1) {
+                window.history.back();
+            }
+        }
+
+        // 页面加载时获取URL参数中的手机号
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const phone = urlParams.get('phone');
+            if (phone) {
+                document.getElementById('phone').value = phone;
+            }
+        };
+    </script>
+</body>
+</html>
